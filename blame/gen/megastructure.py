@@ -30,8 +30,8 @@ def rng(seed, *k):
 # ------------------------------------------------------------------------------ era A: frame objects
 def slabs_in_region(seed, rx, ry):
     r = rng(seed, 1, rx, ry)
-    out, z = [], r.uniform(25, 70)
-    for l in range(int(r.integers(2, 5))):
+    out, z = [], r.uniform(-420, -330)
+    for l in range(int(r.integers(9, 15))):
         cx, cy = rx * REG + REG / 2 + r.uniform(-30, 30), ry * REG + REG / 2 + r.uniform(-30, 30)
         w, d = r.uniform(.55, .95) * REG + 30, r.uniform(.55, .95) * REG + 30
         t = r.uniform(5, 16)
@@ -56,7 +56,7 @@ def slabs_in_region(seed, rx, ry):
                 hs.append((hx - hw / 2, hx + hw / 2, hy - hd / 2, hy + hd / 2))
             out.append(dict(kind="slab", id=(rx, ry, l, 1), x0=x0, x1=x0 + w * fx, y0=y0, y1=y0 + d * fy,
                             z0=z + t, z1=z + t + rr.uniform(1.5, 4), holes=hs))
-        z += t + r.uniform(35, 120) + (r.uniform(80, 170) if r.random() < .25 else 0)
+        z += t + r.uniform(14, 75) + (r.uniform(60, 130) if r.random() < .2 else 0)
     return out
 
 
@@ -70,7 +70,7 @@ def pillar_at(seed, ix, iy):
         w, d = d, w
     cx, cy = ix * PIL + r.uniform(-45, 45), iy * PIL + r.uniform(-45, 45)
     return dict(kind="pillar", id=(ix, iy), x0=cx - w / 2, x1=cx + w / 2, y0=cy - d / 2, y1=cy + d / 2,
-                z0=0.0, z1=float(r.choice([150, 260, 420])))
+                z0=-700.0, z1=700.0)
 
 
 def walls_in_region(seed, rx, ry):
@@ -78,7 +78,7 @@ def walls_in_region(seed, rx, ry):
     out = []
     for i in range(int(r.integers(1, 4))):
         cx, cy = rx * REG + r.uniform(0, REG), ry * REG + r.uniform(0, REG)
-        L, T, zb, H = r.uniform(70, 220), r.uniform(6, 16), r.uniform(0, 150), r.uniform(50, 170)
+        L, T, zb, H = r.uniform(70, 220), r.uniform(6, 16), r.uniform(-350, 250), r.uniform(50, 170)
         ang = float(r.choice([0, 90]) + r.normal(0, 2.5))
         ops = []
         for _ in range(int(r.integers(2, 7))):
@@ -145,22 +145,22 @@ def children_of_slab(seed, s, density=1.0):
             if not _in_hole(s, x, y, pad):
                 return x, y
         return None
-    for i in range(int(area / 9000 * density)):                # era B: masses on top
+    for i in range(int(area / 26000 * density)):                # era B: masses on top
         p = spot(14)
         if p:
             out.append(dict(kind="mass", id=(*s["id"], "t", i), x=p[0], y=p[1], z=s["z1"], up=True,
                             sz=tuple(r.uniform(10, 26, 2)) + (r.uniform(6, 22),), depth=int(r.integers(2, 5))))
-    for i in range(int(area / 14000 * density)):               # era B: masses hanging underneath
+    for i in range(int(area / 30000 * density)):               # era B: masses hanging underneath
         p = spot(14)
         if p:
             out.append(dict(kind="mass", id=(*s["id"], "u", i), x=p[0], y=p[1], z=s["z0"], up=False,
                             sz=tuple(r.uniform(10, 24, 2)) + (r.uniform(6, 20),), depth=int(r.integers(2, 4))))
-    for i in range(int(area / 3200 * density)):                # era C: cozy room complexes on top
+    for i in range(int(area / 22000 * density)):                # era C: cozy room complexes on top
         p = spot(8)
         if p:
             out.append(dict(kind="rooms", id=(*s["id"], "rt", i), x=p[0], y=p[1], z=s["z1"], hung=False,
                             n=int(r.integers(4, 11))))
-    for i in range(int(area / 7000 * density)):                # era C: hung under the slab
+    for i in range(int(area / 26000 * density)):                # era C: hung under the slab
         p = spot(8)
         if p:
             out.append(dict(kind="rooms", id=(*s["id"], "ru", i), x=p[0], y=p[1], z=s["z0"], hung=True,
@@ -185,9 +185,9 @@ def children_of_slab(seed, s, density=1.0):
 def children_of_pillar(seed, p, density=1.0):
     r = rng(seed, 6, *p["id"])
     out = []
-    for i in range(int(7 * density)):
+    for i in range(int(10 * density)):
         face = int(r.integers(0, 4))
-        z = r.uniform(5, min(p["z1"], 300) - 10)
+        z = r.uniform(-400, 400)
         out.append(dict(kind="pmass", id=(*p["id"], i), pid=p["id"], x=(p["x0"] + p["x1"]) / 2, y=(p["y0"] + p["y1"]) / 2, face=face, z=z, u=r.uniform(-.8, .8),
                         sz=tuple(r.uniform(8, 20, 2)) + (r.uniform(6, 18),), depth=int(r.integers(2, 4))))
     return out

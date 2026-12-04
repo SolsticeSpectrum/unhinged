@@ -1,6 +1,6 @@
 # BLAME for Garry's Mod (InfMap) — prefab kit + generator plan
 
-Status: **phase 1 (prefab kit) done**, phase 2 (Lua generator) not started.
+Status: **phase 1 (prefab kits 1+2) done**, phase 2 (Lua generator) not started.
 
 ## What the research says
 
@@ -55,6 +55,25 @@ prefabs/_kit_sheet.glb | _assembly_demo.glb | _variants.glb   review scenes
 ```
 Note: the viewer format is **GLB** (binary glTF), not "gbc".
 
+## Kit #2 (reference-driven: canyons, halls, corridors, enterable buildings, pillars, shaft towers)
+
+| Prefab | Sockets | Notes |
+|---|---|---|
+| `canyon_monolith/lit/slum` | `canyon_x` ±x,±z | 28 m wide canyon, two 6 m walls. Windows are real openings into a hollow gallery behind the skin (4 storeys per cell, continues across seams). `slum` adds jutting rooms, shutters, AC units, sloped roofs |
+| `canyon_bridge`, `canyon_bridge_lo` | `canyon_x` | truss bridges whose decks run through portals into the wall galleries; slack cables across the void |
+| `canyon_rim` | `canyon_x` ±x,-z; open above | cornice overhang |
+| `canyon_base` | `canyon_base_x` ±x, `canyon_x` +z | quarter-pipe flare (R 9 m) from the references |
+| `hall_pillared` | `hall_edge` ±x,±y | 34 m clear height, flared pillars, tile floor, glow cubes, coffered ceiling |
+| `hall_portal` | `hall_edge` -x, `corridor` +x | bulkhead + doorway; ring stub matches the corridor |
+| `corridor_x` | `corridor` ±x | enterable armoured tube, real windows, inner ribs, light strip |
+| `building_a/b` | `floor_edge` ×4 | enterable: door, true window openings, 3–4 floors, stairwell holes + stairs, roof |
+| `pillar_base` / `column_shaft` / `pillar_cap` | `column` | stack = flared foot, shaft, capital into a 36 m slab |
+| `shaft_tower_a/b` | `tower` ±z | cylinder of jutting blocks + 2 giant pipes (from the tower references) |
+
+Validator now supports polygon profiles (curved canyon base) and fails any mesh over Source's 21,845 tris per material.
+Negative-tested: wrong socket claims on 4 prefabs are all rejected.
+Exports now carry box-projected UVs (1 texture repeat per 4 m) so Source materials can be applied.
+
 ## Fast-load architecture (phase 2)
 1. **No map asset.** Shipping content = ~15 prefabs (≈26k tris total) + `manifest.json`. Nothing scales with world size.
 2. **Deterministic per-chunk generation** from `hash(seed, chunk)`; generate on approach, free on leave (ring of N chunks) ⇒ bounded RAM.
@@ -64,6 +83,12 @@ Note: the viewer format is **GLB** (binary glTF), not "gbc".
 6. Keep ≤ 21,845 tris per mesh per material (fan_wall at 4.1k, spiral at 4.6k are the largest).
 
 ## Known gaps / next
+- **Pure local WFC does not control density.** With first-pass weights it stacked canyons back to back into walls of slabs
+  (145/147 cells filled). Sparser weights fix the demo, but the real generator needs a coarse layer first
+  (canyon network / hall districts / tower fields as a 2D+height layout), then socket-WFC only to fill and dress it.
+- Missing: canyon corner/tee/cross tiles, hall-to-canyon transition, ceilings over canyons, megawall tier (5× cells) for far LOD,
+  lit-window far facades, textures (UVs exist, materials don't).
+- Canyon bottoms are open void by design (BLAME abyss); there is no walkable floor except bridges, galleries and `canyon_base`.
 - Look is a first pass: flat materials, no textures yet. BLAME needs much more brutal scale (kilometre walls, huge voids) — add
   large-scale "megawall" and "abyss shaft" prefabs and a coarse LOD tier of 5×-size cells.
 - Collision hulls per prefab not authored yet; Source `.smd/.qc` export not written (OBJ is the interchange for now).

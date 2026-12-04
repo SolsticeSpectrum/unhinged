@@ -10,6 +10,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import prefabs as P                      # noqa: E402
+import prefabs2 as Q                     # noqa: E402
 from export import write_glb, write_obj  # noqa: E402
 from meshlib import Mesh                 # noqa: E402
 
@@ -46,15 +47,66 @@ KIT = {
     "tower_b":        (lambda: P.proc_tower(11, 1), P.S(px="floor_edge", mx="floor_edge", py="floor_edge", my="floor_edge"),
                        "offset stepped tower on a deck (procedural, seed 11)"),
 }
+_E = P.S(px="floor_edge", mx="floor_edge", py="floor_edge", my="floor_edge")
+_CX = P.S(px="canyon_x", mx="canyon_x", pz="canyon_x", mz="canyon_x")
+KIT2 = {
+    "canyon_monolith": (lambda: Q.canyon_mid(1, 0), _CX, "smooth concrete canyon walls, panel seams, deep window recesses"),
+    "canyon_lit":      (lambda: Q.canyon_mid(2, 1), _CX, "canyon walls with dense lit-window grid, hanging cables"),
+    "canyon_slum":     (lambda: Q.canyon_mid(3, 2), _CX, "canyon walls with jutting rooms, shutters, AC units"),
+    "canyon_bridge":   (lambda: Q.canyon_mid(4, 0, bridge_zs=(10.5, 30.5)), _CX, "canyon crossed by two truss bridges + cables, portals into wall galleries"),
+    "canyon_bridge_lo": (lambda: Q.canyon_mid(5, 2, bridge_zs=(10.5,)), _CX, "slum canyon with one low truss bridge"),
+    "canyon_rim":      (lambda: Q.canyon_mid(6, 0, rim=True), P.S(px="canyon_x", mx="canyon_x", mz="canyon_x"), "canyon top: cornice overhang, open above"),
+    "canyon_base":     (lambda: Q.canyon_base(), P.S(px="canyon_base_x", mx="canyon_base_x", pz="canyon_x"), "quarter-pipe flared canyon floor"),
+    "hall_pillared":   (lambda: Q.hall_pillared(2), P.S(px="hall_edge", mx="hall_edge", py="hall_edge", my="hall_edge"), "34 m high hall, flared pillars, tile floor, glow cubes"),
+    "hall_portal":     (lambda: Q.hall_portal(5), P.S(mx="hall_edge", px="corridor"), "hall end bulkhead with doorway into a corridor"),
+    "corridor_x":      (lambda: Q.corridor_x(3), P.S(px="corridor", mx="corridor"), "enterable armoured corridor with real windows"),
+    "building_a":      (lambda: Q.building_enterable(2), _E, "enterable building: windows, door, 3-4 floors, interior stairs"),
+    "building_b":      (lambda: Q.building_enterable(7), _E, "enterable building (seed 7)"),
+    "pillar_base":     (lambda: Q.pillar_base(), P.S(pz="column"), "30 m flared pillar foot"),
+    "pillar_cap":      (lambda: Q.pillar_cap(), P.S(mz="column"), "pillar capital flaring into a 36 m mega-slab"),
+    "shaft_tower_a":   (lambda: Q.shaft_tower(1), P.S(pz="tower", mz="tower"), "cylindrical tower of jutting blocks + giant pipes"),
+    "shaft_tower_b":   (lambda: Q.shaft_tower(8), P.S(pz="tower", mz="tower"), "shaft tower variant (seed 8)"),
+}
+KIT.update(KIT2)
 PROPS = {   # no sockets: dropped freely by the generator
     "stairs_flight": (lambda: P.stairs_flight(), "straight stair flight, 33 steps, rails, landings"),
     "pipe_tangle":   (lambda: P.pipe_tangle(5), "free-form filleted pipe cluster for open cells"),
 }
 
 
+def _norm(prof):
+    """-> list of polygons (N,2). Accepts (a0,a1,b0,b1), a list of rects and/or point lists."""
+    if prof is None:
+        return []
+    if isinstance(prof, tuple) and len(prof) == 4 and not isinstance(prof[0], (tuple, list)):
+        prof = [prof]
+    out = []
+    for p in prof:
+        if len(p) == 4 and not isinstance(p[0], (tuple, list)):
+            a0, a1, b0, b1 = p
+            out.append(np.array([[a0, b0], [a1, b0], [a1, b1], [a0, b1]], float))
+        else:
+            out.append(np.array(p, float))
+    return out
+
+
+def _dist(pts, poly):
+    """0 for points inside the polygon, else distance to its boundary."""
+    n = len(poly)
+    a, b = poly, np.roll(poly, -1, axis=0)
+    px, py = pts[:, 0][:, None], pts[:, 1][:, None]
+    ab = b - a
+    t = np.clip(((px - a[:, 0]) * ab[:, 0] + (py - a[:, 1]) * ab[:, 1]) / np.maximum((ab ** 2).sum(1), 1e-12), 0, 1)
+    d = np.hypot(px - (a[:, 0] + t * ab[:, 0]), py - (a[:, 1] + t * ab[:, 1])).min(1)
+    cond = ((a[:, 1] > py) != (b[:, 1] > py)) & \
+           (px < (b[:, 0] - a[:, 0]) * (py - a[:, 1]) / np.where(b[:, 1] == a[:, 1], 1e-12, b[:, 1] - a[:, 1]) + a[:, 0])
+    inside = (cond.sum(1) % 2) == 1
+    return np.where(inside, 0.0, d)
+
+
 def validate(name, mesh, sockets):
-    """Seam test: geometry lying ON a face plane must fill (>=85%) and stay inside the socket
-    profile; open faces must be empty; nothing may leave the 40 m cell."""
+    """Seam test: geometry lying ON a face plane must stay inside the socket profile (rects or
+    polygons) and reach its extents; open faces must be empty; nothing may leave the 40 m cell."""
     errs = []
     lo, hi = mesh.bounds()
     if lo[0] < -20 - EPS or hi[0] > 20 + EPS or lo[1] < -20 - EPS or hi[1] > 20 + EPS \
@@ -70,25 +122,36 @@ def validate(name, mesh, sockets):
             if len(on):
                 errs.append(f"{f}: should be open but {len(on)} verts on plane")
             continue
-        prof = P.SOCKETS[sock](f)
+        polys = _norm(P.SOCKETS[sock](f))
+        if not polys:
+            errs.append(f"{f}: socket '{sock}' defines no profile for this face")
+            continue
         if len(on) == 0:
             errs.append(f"{f}: socket '{sock}' but no geometry on plane")
             continue
-        if f[1] == "x":
-            a, b = on[:, 1], on[:, 2]
-        elif f[1] == "y":
-            a, b = on[:, 0], on[:, 2]
-        else:
-            a, b = on[:, 0], on[:, 1]
-        alo, ahi, blo, bhi = prof
-        if a.min() < alo - EPS or a.max() > ahi + EPS or b.min() < blo - EPS or b.max() > bhi + EPS:
-            errs.append(f"{f}: '{sock}' sticks out of profile: a[{a.min():.2f},{a.max():.2f}] b[{b.min():.2f},{b.max():.2f}]")
-        cover = ((a.max() - a.min()) * (b.max() - b.min())) / ((ahi - alo) * (bhi - blo))
-        # pipes/bridges are sparse inside their bbox, so require the *extent* to be reached
-        ext_a = (a.max() - a.min()) / (ahi - alo)
-        ext_b = (b.max() - b.min()) / (bhi - blo)
-        if sock not in SPARSE and (ext_a < .85 or ext_b < .85):
-            errs.append(f"{f}: '{sock}' does not reach profile extents ({ext_a:.0%},{ext_b:.0%})")
+        ab = {"x": on[:, [1, 2]], "y": on[:, [0, 2]], "z": on[:, [0, 1]]}[f[1]]
+        dmin = np.min([_dist(ab, p) for p in polys], axis=0)
+        if dmin.max() > EPS:
+            bad = ab[dmin.argmax()]
+            errs.append(f"{f}: '{sock}' sticks out of profile by {dmin.max():.2f} at {bad.round(2).tolist()}")
+        if sock not in SPARSE:
+            for k, p in enumerate(polys):
+                near = ab[_dist(ab, p) <= EPS]
+                if len(near) == 0:
+                    errs.append(f"{f}: '{sock}' part {k} has no geometry")
+                    continue
+                ea = (near[:, 0].max() - near[:, 0].min()) / (p[:, 0].max() - p[:, 0].min())
+                eb = (near[:, 1].max() - near[:, 1].min()) / (p[:, 1].max() - p[:, 1].min())
+                if ea < .85 or eb < .85:
+                    errs.append(f"{f}: '{sock}' part {k} reaches only ({ea:.0%},{eb:.0%}) of its extents")
+    for mat, V, F in mesh.parts[:0]:
+        pass
+    per_mat = {}
+    for mat, V, F in mesh.parts:
+        per_mat[mat] = per_mat.get(mat, 0) + len(F)
+    for mat, n in per_mat.items():
+        if n > 21845:
+            errs.append(f"material '{mat}' has {n} tris (> 21,845 Source mesh limit)")
     return errs
 
 
@@ -103,14 +166,14 @@ def emit(name, mesh, extra=None):
     return rec
 
 
-def kit_sheet():
-    """All kit prefabs on a 50 m pitch, for visual review."""
+def kit_sheet(names, cols=5, with_humans=False):
+    """Kit prefabs on a 50 m pitch, for visual review (optionally with 1.8 m scale figures)."""
     sheet = Mesh()
-    names = list(KIT)
-    cols = 5
     for i, n in enumerate(names):
-        m = KIT[n][0]()
-        sheet.merge(m.translate((i % cols) * 50.0, -(i // cols) * 50.0, 0))
+        ox, oy = (i % cols) * 50.0, -(i // cols) * 50.0
+        sheet.merge(KIT[n][0]().translate(ox, oy, 0))
+        if with_humans:
+            sheet.merge(Q.human(ox - 22.5, oy - 22.5, 0.0))
     return sheet
 
 
@@ -130,7 +193,8 @@ def main():
         mesh = fn()
         manifest["props"][name] = emit(name, mesh, {"desc": desc})
         print(f"{name:16} {mesh.tri_count():7d}  (prop)")
-    emit("_kit_sheet", kit_sheet())
+    emit("_kit_sheet", kit_sheet(list(KIT)[:13]))
+    emit("_kit_sheet_B", kit_sheet(list(KIT2), cols=4, with_humans=True))
     manifest["socket_profiles"] = {k: {f: P.SOCKETS[k](f) for f in P.FACES} for k in P.SOCKETS}
     with open(os.path.join(OUT, "manifest.json"), "w") as f:
         json.dump(manifest, f, indent=1)

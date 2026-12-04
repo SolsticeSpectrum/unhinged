@@ -46,6 +46,14 @@ def flat_arrays(mesh: Mesh):
     return out
 
 
+def box_uv(V, N, tile_m=4.0):
+    """Box-projected UVs (dominant normal axis), one texture repeat per tile_m metres."""
+    ax = np.argmax(np.abs(N), axis=1)
+    u = np.where(ax == 0, V[:, 1], V[:, 0])
+    v = np.where(ax == 2, V[:, 1], V[:, 2])
+    return np.stack([u, v], 1) / tile_m
+
+
 def write_glb(mesh: Mesh, path, name="prefab"):
     """Z-up metres -> glTF Y-up metres:  (x, y, z) -> (x, z, -y)."""
     arrs = flat_arrays(mesh)
@@ -65,12 +73,14 @@ def write_glb(mesh: Mesh, path, name="prefab"):
         Ny = np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1).astype(np.float32)
         vp = push(Vy.tobytes(), 34962)
         vn = push(Ny.tobytes(), 34962)
+        vt = push(box_uv(V, N).astype(np.float32).tobytes(), 34962)
         vi = push(I.astype(np.uint32).tobytes(), 34963)
         a = len(accessors)
         accessors += [
             {"bufferView": vp, "componentType": 5126, "count": len(Vy), "type": "VEC3",
              "min": Vy.min(0).tolist(), "max": Vy.max(0).tolist()},
             {"bufferView": vn, "componentType": 5126, "count": len(Ny), "type": "VEC3"},
+            {"bufferView": vt, "componentType": 5126, "count": len(V), "type": "VEC2"},
             {"bufferView": vi, "componentType": 5125, "count": len(I), "type": "SCALAR"},
         ]
         rgb, metal, rough, emi = MATERIALS[mat]
@@ -79,7 +89,7 @@ def write_glb(mesh: Mesh, path, name="prefab"):
         if emi:
             m["emissiveFactor"] = list(emi)
         mats.append(m)
-        prims.append({"attributes": {"POSITION": a, "NORMAL": a + 1}, "indices": a + 2,
+        prims.append({"attributes": {"POSITION": a, "NORMAL": a + 1, "TEXCOORD_0": a + 2}, "indices": a + 3,
                       "material": len(mats) - 1})
 
     gltf = {
@@ -114,9 +124,10 @@ def write_obj(mesh: Mesh, path, name="prefab", mtl_name=None):
         lines.append(f"usemtl {mat}")
         lines += [f"v {x*HU_PER_M:.3f} {y*HU_PER_M:.3f} {z*HU_PER_M:.3f}" for x, y, z in V]
         lines += [f"vn {x:.4f} {y:.4f} {z:.4f}" for x, y, z in N]
+        lines += [f"vt {u:.4f} {v:.4f}" for u, v in box_uv(V, N)]
         for t in range(0, len(I), 3):
             a, b, c = (int(i) + vbase for i in I[t:t + 3])
-            lines.append(f"f {a}//{a - vbase + nbase} {b}//{b - vbase + nbase} {c}//{c - vbase + nbase}")
+            lines.append(f"f {a}/{a}/{a} {b}/{b}/{b} {c}/{c}/{c}")
         vbase += len(V)
         nbase += len(N)
     with open(path, "w") as f:

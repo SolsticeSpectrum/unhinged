@@ -15,10 +15,15 @@ from export import write_glb                # noqa: E402
 from meshlib import Mesh                    # noqa: E402
 
 NX, NY, NZ = 7, 7, 3
-WEIGHT = {"empty": 5, "column_shaft": 3.0, "floor_deck": 0.25, "tower_a": 0.08, "tower_b": 0.08,
+WEIGHT = {"empty": 14, "column_shaft": 3.0, "floor_deck": 0.25, "tower_a": 0.08, "tower_b": 0.08,
           "wall_panel": 2.0, "fan_wall": 1.6, "bridge_warren": 1.3, "bridge_xbrace": 1.3,
           "bridge_girder": 1.0, "pipe_run_x": 2.0, "pipe_run_z": 2.0, "pipe_corner": 1.5,
-          "stairs_spiral": 1.6}
+          "stairs_spiral": 1.6,
+          "canyon_monolith": 0.5, "canyon_lit": 0.5, "canyon_slum": 0.5, "canyon_bridge": 0.5,
+          "canyon_bridge_lo": 0.5, "canyon_rim": 0.5, "canyon_base": 0.5,
+          "hall_pillared": 1.4, "hall_portal": 0.9, "corridor_x": 1.4,
+          "building_a": 0.15, "building_b": 0.15, "pillar_base": 1.2, "pillar_cap": 1.2,
+          "shaft_tower_a": 2.4, "shaft_tower_b": 2.4}
 OPP = {"+x": "-x", "-x": "+x", "+y": "-y", "-y": "+y", "+z": "-z", "-z": "+z"}
 DIRS = {"+x": (1, 0, 0), "-x": (-1, 0, 0), "+y": (0, 1, 0), "-y": (0, -1, 0), "+z": (0, 0, 1), "-z": (0, 0, -1)}
 

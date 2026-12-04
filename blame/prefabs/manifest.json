@@ -1,0 +1,657 @@
+{
+ "cell_m": 40,
+ "m_to_hu": 50,
+ "chunk_cells": 5,
+ "kit": {
+  "column_shaft": {
+   "tris": 636,
+   "materials": [
+    "concrete",
+    "concrete_light",
+    "glow",
+    "metal",
+    "metal_dark"
+   ],
+   "bounds_m": [
+    [
+     -4.0,
+     -4.0,
+     0.0
+    ],
+    [
+     4.0,
+     4.0,
+     40.0
+    ]
+   ],
+   "sockets": {
+    "+x": null,
+    "-x": null,
+    "+y": null,
+    "-y": null,
+    "+z": "column",
+    "-z": "column"
+   },
+   "desc": "8x8 m structural megacolumn, stacks vertically"
+  },
+  "bridge_warren": {
+   "tris": 1204,
+   "materials": [
+    "glow",
+    "hazard",
+    "metal",
+    "metal_dark",
+    "pipe"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -3.1,
+     6.0
+    ],
+    [
+     20.0,
+     3.25,
+     13.0
+    ]
+   ],
+   "sockets": {
+    "+x": "bridge",
+    "-x": "bridge",
+    "+y": null,
+    "-y": null,
+    "+z": null,
+    "-z": null
+   },
+   "desc": "walkway bridge, Warren truss"
+  },
+  "bridge_xbrace": {
+   "tris": 1524,
+   "materials": [
+    "glow",
+    "hazard",
+    "metal",
+    "metal_dark",
+    "pipe"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -3.1,
+     6.0
+    ],
+    [
+     20.0,
+     3.25,
+     13.0
+    ]
+   ],
+   "sockets": {
+    "+x": "bridge",
+    "-x": "bridge",
+    "+y": null,
+    "-y": null,
+    "+z": null,
+    "-z": null
+   },
+   "desc": "walkway bridge, X-braced"
+  },
+  "bridge_girder": {
+   "tris": 652,
+   "materials": [
+    "glow",
+    "hazard",
+    "metal",
+    "metal_dark",
+    "pipe"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -3.1,
+     6.0
+    ],
+    [
+     20.0,
+     3.25,
+     13.0
+    ]
+   ],
+   "sockets": {
+    "+x": "bridge",
+    "-x": "bridge",
+    "+y": null,
+    "-y": null,
+    "+z": null,
+    "-z": null
+   },
+   "desc": "walkway bridge, plate girder with lit portholes"
+  },
+  "pipe_run_x": {
+   "tris": 1556,
+   "materials": [
+    "glow",
+    "hazard",
+    "metal",
+    "metal_dark",
+    "pipe"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -9.9,
+     24.6
+    ],
+    [
+     20.0,
+     9.9,
+     36.4
+    ]
+   ],
+   "sockets": {
+    "+x": "pipe3",
+    "-x": "pipe3",
+    "+y": null,
+    "-y": null,
+    "+z": null,
+    "-z": null
+   },
+   "desc": "triple pipe bundle with flanges, gantries, valve"
+  },
+  "pipe_run_z": {
+   "tris": 1688,
+   "materials": [
+    "hazard",
+    "metal",
+    "metal_dark",
+    "pipe",
+    "rust"
+   ],
+   "bounds_m": [
+    [
+     -16.0,
+     -16.0,
+     0.0
+    ],
+    [
+     16.0,
+     16.0,
+     40.0
+    ]
+   ],
+   "sockets": {
+    "+x": null,
+    "-x": null,
+    "+y": null,
+    "-y": null,
+    "+z": "vpipe",
+    "-z": "vpipe"
+   },
+   "desc": "four vertical pipes, ring braces, valve"
+  },
+  "pipe_corner": {
+   "tris": 1864,
+   "materials": [
+    "hazard",
+    "metal",
+    "metal_dark",
+    "pipe"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -8.192,
+     24.5
+    ],
+    [
+     8.192,
+     20.0,
+     35.5
+    ]
+   ],
+   "sockets": {
+    "+x": null,
+    "-x": "pipe3",
+    "+y": "pipe3",
+    "-y": null,
+    "+z": null,
+    "-z": null
+   },
+   "desc": "90 degree sweep of the triple bundle"
+  },
+  "wall_panel": {
+   "tris": 592,
+   "materials": [
+    "concrete",
+    "glow",
+    "hazard",
+    "metal",
+    "metal_dark",
+    "pipe"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -1.75,
+     0.0
+    ],
+    [
+     20.0,
+     1.5,
+     40.0
+    ]
+   ],
+   "sockets": {
+    "+x": "wall_ny",
+    "-x": "wall_ny",
+    "+y": null,
+    "-y": null,
+    "+z": "wall_ny",
+    "-z": "wall_ny"
+   },
+   "desc": "armoured wall plate with vents, hatches, light slits"
+  },
+  "fan_wall": {
+   "tris": 4912,
+   "materials": [
+    "concrete",
+    "glow",
+    "hazard",
+    "metal",
+    "metal_dark"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -9.0,
+     0.0
+    ],
+    [
+     20.0,
+     7.9,
+     40.0
+    ]
+   ],
+   "sockets": {
+    "+x": "wall_ny",
+    "-x": "wall_ny",
+    "+y": null,
+    "-y": null,
+    "+z": "wall_ny",
+    "-z": "wall_ny"
+   },
+   "desc": "giant turbine fan in wall plate, 14 twisted blades, guard, stators"
+  },
+  "stairs_spiral": {
+   "tris": 4632,
+   "materials": [
+    "concrete",
+    "concrete_light",
+    "glow",
+    "hazard",
+    "metal",
+    "metal_dark"
+   ],
+   "bounds_m": [
+    [
+     -8.0,
+     -8.0,
+     0.0
+    ],
+    [
+     8.0,
+     8.0,
+     40.0
+    ]
+   ],
+   "sockets": {
+    "+x": null,
+    "-x": null,
+    "+y": null,
+    "-y": null,
+    "+z": "spiral",
+    "-z": "spiral"
+   },
+   "desc": "112-step spiral stair around a core, 17.9 HU risers"
+  },
+  "floor_deck": {
+   "tris": 408,
+   "materials": [
+    "glow",
+    "hazard",
+    "metal",
+    "metal_dark",
+    "pipe",
+    "rust"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -20.0,
+     2.5
+    ],
+    [
+     20.0,
+     20.0,
+     10.77
+    ]
+   ],
+   "sockets": {
+    "+x": "floor_edge",
+    "-x": "floor_edge",
+    "+y": "floor_edge",
+    "-y": "floor_edge",
+    "+z": null,
+    "-z": null
+   },
+   "desc": "gantry floor deck with crates and tanks"
+  },
+  "tower_a": {
+   "tris": 1352,
+   "materials": [
+    "concrete",
+    "concrete_light",
+    "glow",
+    "hazard",
+    "metal",
+    "metal_dark",
+    "pipe"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -20.0,
+     2.5
+    ],
+    [
+     20.0,
+     20.0,
+     36.291
+    ]
+   ],
+   "sockets": {
+    "+x": "floor_edge",
+    "-x": "floor_edge",
+    "+y": "floor_edge",
+    "-y": "floor_edge",
+    "+z": null,
+    "-z": null
+   },
+   "desc": "stacked-tier tower on a deck (procedural, seed 3)"
+  },
+  "tower_b": {
+   "tris": 1388,
+   "materials": [
+    "concrete",
+    "concrete_light",
+    "glow",
+    "hazard",
+    "metal",
+    "metal_dark",
+    "pipe"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -20.0,
+     2.5
+    ],
+    [
+     20.0,
+     20.0,
+     36.73
+    ]
+   ],
+   "sockets": {
+    "+x": "floor_edge",
+    "-x": "floor_edge",
+    "+y": "floor_edge",
+    "-y": "floor_edge",
+    "+z": null,
+    "-z": null
+   },
+   "desc": "offset stepped tower on a deck (procedural, seed 11)"
+  }
+ },
+ "props": {
+  "stairs_flight": {
+   "tris": 788,
+   "materials": [
+    "concrete_light",
+    "glow",
+    "metal",
+    "metal_dark"
+   ],
+   "bounds_m": [
+    [
+     -3.0,
+     -2.0,
+     -0.5
+    ],
+    [
+     19.0,
+     2.0,
+     13.156
+    ]
+   ],
+   "desc": "straight stair flight, 33 steps, rails, landings"
+  },
+  "pipe_tangle": {
+   "tris": 3168,
+   "materials": [
+    "metal_dark",
+    "pipe",
+    "rust"
+   ],
+   "bounds_m": [
+    [
+     -13.074,
+     -17.78,
+     5.436
+    ],
+    [
+     9.15,
+     9.758,
+     37.52
+    ]
+   ],
+   "desc": "free-form filleted pipe cluster for open cells"
+  }
+ },
+ "socket_profiles": {
+  "column": {
+   "+x": null,
+   "-x": null,
+   "+y": null,
+   "-y": null,
+   "+z": [
+    -4,
+    4,
+    -4,
+    4
+   ],
+   "-z": [
+    -4,
+    4,
+    -4,
+    4
+   ]
+  },
+  "bridge": {
+   "+x": [
+    -3.1,
+    3.1,
+    6.0,
+    11.25
+   ],
+   "-x": [
+    -3.1,
+    3.1,
+    6.0,
+    11.25
+   ],
+   "+y": [
+    -3.1,
+    3.1,
+    6.0,
+    11.25
+   ],
+   "-y": [
+    -3.1,
+    3.1,
+    6.0,
+    11.25
+   ],
+   "+z": null,
+   "-z": null
+  },
+  "pipe3": {
+   "+x": [
+    -7.5,
+    7.5,
+    27.5,
+    32.5
+   ],
+   "-x": [
+    -7.5,
+    7.5,
+    27.5,
+    32.5
+   ],
+   "+y": [
+    -7.5,
+    7.5,
+    27.5,
+    32.5
+   ],
+   "-y": [
+    -7.5,
+    7.5,
+    27.5,
+    32.5
+   ],
+   "+z": null,
+   "-z": null
+  },
+  "vpipe": {
+   "+x": null,
+   "-x": null,
+   "+y": null,
+   "-y": null,
+   "+z": [
+    -15.5,
+    15.5,
+    -15.5,
+    15.5
+   ],
+   "-z": [
+    -15.5,
+    15.5,
+    -15.5,
+    15.5
+   ]
+  },
+  "wall_ny": {
+   "+x": [
+    -1,
+    1,
+    0,
+    40
+   ],
+   "-x": [
+    -1,
+    1,
+    0,
+    40
+   ],
+   "+y": null,
+   "-y": null,
+   "+z": [
+    -20,
+    20,
+    -1,
+    1
+   ],
+   "-z": [
+    -20,
+    20,
+    -1,
+    1
+   ]
+  },
+  "wall_nx": {
+   "+x": null,
+   "-x": null,
+   "+y": [
+    -1,
+    1,
+    0,
+    40
+   ],
+   "-y": [
+    -1,
+    1,
+    0,
+    40
+   ],
+   "+z": [
+    -1,
+    1,
+    -20,
+    20
+   ],
+   "-z": [
+    -1,
+    1,
+    -20,
+    20
+   ]
+  },
+  "spiral": {
+   "+x": null,
+   "-x": null,
+   "+y": null,
+   "-y": null,
+   "+z": [
+    -8,
+    8,
+    -8,
+    8
+   ],
+   "-z": [
+    -8,
+    8,
+    -8,
+    8
+   ]
+  },
+  "floor_edge": {
+   "+x": [
+    -20,
+    20,
+    2.5,
+    5.0
+   ],
+   "-x": [
+    -20,
+    20,
+    2.5,
+    5.0
+   ],
+   "+y": [
+    -20,
+    20,
+    2.5,
+    5.0
+   ],
+   "-y": [
+    -20,
+    20,
+    2.5,
+    5.0
+   ],
+   "+z": null,
+   "-z": null
+  }
+ }
+}

@@ -1,0 +1,19 @@
+newmtl concrete
+Kd 0.230 0.240 0.260
+
+newmtl glow
+Kd 0.600 0.850 1.000
+Ke 0.550 0.850 1.000
+
+newmtl hazard
+Kd 0.800 0.620 0.080
+
+newmtl metal
+Kd 0.300 0.330 0.370
+
+newmtl metal_dark
+Kd 0.110 0.120 0.140
+
+newmtl pipe
+Kd 0.460 0.480 0.500
+

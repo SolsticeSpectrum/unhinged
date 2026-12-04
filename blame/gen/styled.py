@@ -5,10 +5,14 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import motifs as MO
+import motifs2 as MO2
+MO.MOTIFS.update(MO2.MOTIFS2)
 from megastructure import rng
 
 CELL, BAND = 210.0, 125.0
+NAMES = None
 NAMES = list(MO.MOTIFS)
+
 # some families are rarer (set pieces) so they feel like events
 WEIGHT = dict(hall_ceiling=1.6, canyon=1.4, cistern=1.3, pipe_forest=1.0, aqueduct=.7, turbine=.6, ziggurat=.5,
               monoliths=.8, spine=.6, shaft=1.0, stair_field=.8, slum_wall=1.0, truss_field=1.0, vault=.8, cables=1.0,
@@ -17,7 +21,7 @@ WEIGHT = dict(hall_ceiling=1.6, canyon=1.4, cistern=1.3, pipe_forest=1.0, aquedu
 
 def pick(seed, rx, ry, l, salt=0):
     r = rng(seed, 50 + salt, rx, ry, l)
-    w = np.array([WEIGHT[n] for n in NAMES]); w = w / w.sum()
+    w = np.array([WEIGHT.get(n, 1.0) for n in NAMES]); w = w / w.sum()
     return NAMES[int(r.choice(len(NAMES), p=w))], r
 
 

@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import numpy as np
 from meshlib import Mesh, box, loft
 from prefabs2 import wall_x
+import detail as D
 
 REG = 260.0          # slab region size (m)
 PIL = 150.0          # pillar grid pitch (m)
@@ -229,6 +230,7 @@ def mass_mesh(seed, o):
     m = Mesh()
     for c, s in boxes:
         m.merge(box(c - s / 2, c + s / 2, str(r.choice(["concrete_white", "concrete_white", "concrete_mid", "concrete_dark"]))))
+        m.merge(D.windows_on_box(c, s, r))
     return m
 
 
@@ -248,6 +250,7 @@ def pmass_mesh(seed, o, p):
     m = Mesh()
     for c, s in boxes:
         m.merge(box(c - s / 2, c + s / 2, str(r.choice(["concrete_white", "concrete_mid", "concrete_dark"]))))
+        m.merge(D.windows_on_box(c, s, r))
     return m
 
 
@@ -326,6 +329,7 @@ def bridge_mesh(o):
 def slab_mesh(s):
     m = plate(s["x0"], s["x1"], s["y0"], s["y1"], s["z0"], s["z1"], s["holes"],
               "concrete_white" if len(s["id"]) > 3 else "concrete_mid")
+    m.merge(D.slab_details(s, rng(4242, *s["id"])))
     return m
 
 
@@ -334,6 +338,7 @@ def pillar_mesh(p, slabs, seed):
     cx, cy = (p["x0"] + p["x1"]) / 2, (p["y0"] + p["y1"]) / 2
     hx, hy = (p["x1"] - p["x0"]) / 2, (p["y1"] - p["y0"]) / 2
     m = Mesh().merge(box((p["x0"], p["y0"], p["z0"]), (p["x1"], p["y1"], p["z1"]), "concrete_white"))
+    m.merge(D.pillar_details(p, r))
     for face in range(4):                                     # stepped fins
         for _ in range(int(r.integers(2, 5))):
             h, w, dp = r.uniform(8, 30), r.uniform(3, 9), r.uniform(.8, 2.5)
@@ -353,8 +358,30 @@ def pillar_mesh(p, slabs, seed):
     return m
 
 
+def slab_stairs(seed, s):
+    """a stair flight down into some holes, toward the layer below, ending on a landing if the hole is short"""
+    m = Mesh()
+    r = rng(seed, 13, *s["id"])
+    for hi, (a, b, c, d) in enumerate(s["holes"]):
+        if r.random() < .45:
+            continue
+        cx, cy = (a + b) / 2, (c + d) / 2
+        below = [t for t in slabs_near(seed, cx, cy) if t["z1"] < s["z0"] - 3]
+        rise = s["z1"] - (max(t["z1"] for t in below) if below else s["z0"] - 40)
+        rise = min(rise, 70)
+        axis = 0 if (b - a) >= (d - c) else 1
+        L = (b - a) if axis == 0 else (d - c)
+        W = max(2.0, min(5.0, ((d - c) if axis == 0 else (b - a)) - 3))
+        sg = 1 if r.random() < .5 else -1
+        x = (a + 1.2 if sg > 0 else b - 1.2) if axis == 0 else cx
+        y = cy if axis == 0 else (c + 1.2 if sg > 0 else d - 1.2)
+        m.merge(D.stair_flight(x, y, s["z1"], axis, sg, W, L - 7, rise))
+    return m
+
+
 def wall_mesh(o):
     w = wall_x(-o["T"] / 2, o["T"] / 2, -o["L"] / 2, o["L"] / 2, o["zb"], o["zb"] + o["H"], o["ops"], "concrete_white")
+    w.merge(D.wall_details(o, rng(4343, *o["id"])))
     return w.rotate("z", o["ang"]).translate(o["cx"], o["cy"], 0)
 
 
@@ -400,6 +427,7 @@ def build(seed, x0, x1, y0, y1, density=1.0, max_tris=None):
         k = o["kind"]
         if k == "slab":
             m.merge(slab_mesh(o))
+            m.merge(slab_stairs(seed, o))
         elif k == "pillar":
             near = [s for s in slabs if s["x0"] - 50 < o["x1"] and s["x1"] + 50 > o["x0"]]
             m.merge(pillar_mesh(o, near, seed))

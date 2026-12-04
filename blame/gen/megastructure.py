@@ -16,7 +16,7 @@ import os, sys, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import numpy as np
 from meshlib import Mesh, box, loft
-from prefabs2 import wall_x
+from prefabs2 import wall_x, _SWAP
 import detail as D
 
 REG = 260.0          # slab region size (m)
@@ -381,7 +381,7 @@ def slab_stairs(seed, s):
 
 def wall_mesh(o):
     w = wall_x(-o["T"] / 2, o["T"] / 2, -o["L"] / 2, o["L"] / 2, o["zb"], o["zb"] + o["H"], o["ops"], "concrete_white")
-    w.merge(D.wall_details(o, rng(4343, *o["id"])))
+    w.merge(D.wall_details(o, rng(4343, *o["id"])).xform(_SWAP))
     return w.rotate("z", o["ang"]).translate(o["cx"], o["cy"], 0)
 
 

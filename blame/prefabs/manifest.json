@@ -902,6 +902,151 @@
     "-z": "tower"
    },
    "desc": "shaft tower variant (seed 8)"
+  },
+  "mega_canyon_a": {
+   "tris": 1728,
+   "materials": [
+    "black",
+    "concrete_dark",
+    "concrete_mid",
+    "concrete_white"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -19.8,
+     0.0
+    ],
+    [
+     20.0,
+     19.8,
+     40.0
+    ]
+   ],
+   "sockets": {
+    "+x": "canyon_x",
+    "-x": "canyon_x",
+    "+y": null,
+    "-y": null,
+    "+z": "canyon_x",
+    "-z": "canyon_x"
+   },
+   "desc": "BLAME-language canyon wall tile (massing, voids, diagonal stair, cantilevers)"
+  },
+  "mega_canyon_b": {
+   "tris": 1188,
+   "materials": [
+    "concrete_dark",
+    "concrete_mid",
+    "concrete_white"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -19.8,
+     0.0
+    ],
+    [
+     20.0,
+     19.8,
+     40.0
+    ]
+   ],
+   "sockets": {
+    "+x": "canyon_x",
+    "-x": "canyon_x",
+    "+y": null,
+    "-y": null,
+    "+z": "canyon_x",
+    "-z": "canyon_x"
+   },
+   "desc": "BLAME-language canyon wall tile, seed 23"
+  },
+  "mega_canyon_bridge": {
+   "tris": 1996,
+   "materials": [
+    "black",
+    "concrete_dark",
+    "concrete_mid",
+    "concrete_white"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -19.8,
+     0.0
+    ],
+    [
+     20.0,
+     19.8,
+     40.0
+    ]
+   ],
+   "sockets": {
+    "+x": "canyon_x",
+    "-x": "canyon_x",
+    "+y": null,
+    "-y": null,
+    "+z": "canyon_x",
+    "-z": "canyon_x"
+   },
+   "desc": "mega canyon + one thin black bridge"
+  },
+  "mega_canyon_base": {
+   "tris": 152,
+   "materials": [
+    "concrete_mid",
+    "concrete_white"
+   ],
+   "bounds_m": [
+    [
+     -20.0,
+     -19.8,
+     0.2
+    ],
+    [
+     20.0,
+     19.8,
+     40.0
+    ]
+   ],
+   "sockets": {
+    "+x": "canyon_base_x",
+    "-x": "canyon_base_x",
+    "+y": null,
+    "-y": null,
+    "+z": "canyon_x",
+    "-z": null
+   },
+   "desc": "quarter-pipe base with monoliths"
+  },
+  "megacolumn": {
+   "tris": 384,
+   "materials": [
+    "concrete_mid",
+    "concrete_white"
+   ],
+   "bounds_m": [
+    [
+     -8.0,
+     -8.0,
+     0.0
+    ],
+    [
+     8.0,
+     8.0,
+     40.0
+    ]
+   ],
+   "sockets": {
+    "+x": null,
+    "-x": null,
+    "+y": null,
+    "-y": null,
+    "+z": "mega_col",
+    "-z": "mega_col"
+   },
+   "desc": "16 m stepped megacolumn"
   }
  },
  "props": {
@@ -2011,6 +2156,28 @@
      -14,
      -2,
      2
+    ]
+   ]
+  },
+  "mega_col": {
+   "+x": null,
+   "-x": null,
+   "+y": null,
+   "-y": null,
+   "+z": [
+    [
+     -8,
+     8,
+     -8,
+     8
+    ]
+   ],
+   "-z": [
+    [
+     -8,
+     8,
+     -8,
+     8
     ]
    ]
   }

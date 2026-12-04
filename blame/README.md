@@ -55,6 +55,13 @@ prefabs/_kit_sheet.glb | _assembly_demo.glb | _variants.glb   review scenes
 ```
 Note: the viewer format is **GLB** (binary glTF), not "gbc".
 
+## DIRECTION CHANGE (kit #3) - read this first
+Kits #1 and #2 are clean, small-scale and functional (fans, valves, glow strips): that is Portal/industrial, not BLAME/Naissance/Metal Garden.
+Kit #3 (`tools/prefabs3.py`) uses the right language: recursive slab massing with accumulated depth, dark back-slab voids, cantilevered
+monoliths, a diagonal stair cut into the face, bridges as thin black beams, pale weathered concrete (procedural texture embedded in the GLBs,
+UVs in the OBJs), and previews rendered with fog + raking sun (`previews/`). Kits #1/#2 stay only as a source of structure (sockets, hollow
+buildings/halls) to be re-skinned; do not judge the project by them.
+
 ## Kit #2 (reference-driven: canyons, halls, corridors, enterable buildings, pillars, shaft towers)
 
 | Prefab | Sockets | Notes |

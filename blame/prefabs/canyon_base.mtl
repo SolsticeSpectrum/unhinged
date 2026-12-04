@@ -1,5 +1,6 @@
 newmtl concrete
 Kd 0.230 0.240 0.260
+map_Kd textures/concrete.png
 
 newmtl metal_dark
 Kd 0.110 0.120 0.140

@@ -1,0 +1,15 @@
+newmtl black
+Kd 0.035 0.036 0.040
+
+newmtl concrete_dark
+Kd 0.200 0.210 0.220
+map_Kd textures/concrete.png
+
+newmtl concrete_mid
+Kd 0.520 0.530 0.540
+map_Kd textures/concrete.png
+
+newmtl concrete_white
+Kd 0.800 0.810 0.800
+map_Kd textures/concrete.png
+

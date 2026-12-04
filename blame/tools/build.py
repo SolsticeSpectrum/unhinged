@@ -11,6 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import prefabs as P                      # noqa: E402
 import prefabs2 as Q                     # noqa: E402
+import prefabs3 as R                     # noqa: E402
 from export import write_glb, write_obj  # noqa: E402
 from meshlib import Mesh                 # noqa: E402
 
@@ -67,7 +68,15 @@ KIT2 = {
     "shaft_tower_a":   (lambda: Q.shaft_tower(1), P.S(pz="tower", mz="tower"), "cylindrical tower of jutting blocks + giant pipes"),
     "shaft_tower_b":   (lambda: Q.shaft_tower(8), P.S(pz="tower", mz="tower"), "shaft tower variant (seed 8)"),
 }
+KIT3 = {
+    "mega_canyon_a":    (lambda: R.canyon_mega(11), _CX, "BLAME-language canyon wall tile (massing, voids, diagonal stair, cantilevers)"),
+    "mega_canyon_b":    (lambda: R.canyon_mega(23), _CX, "BLAME-language canyon wall tile, seed 23"),
+    "mega_canyon_bridge": (lambda: R.canyon_mega(37, bridge_zs=(14.0,)), _CX, "mega canyon + one thin black bridge"),
+    "mega_canyon_base": (lambda: R.canyon_mega_base(5), P.S(px="canyon_base_x", mx="canyon_base_x", pz="canyon_x"), "quarter-pipe base with monoliths"),
+    "megacolumn":       (lambda: R.megacolumn(4), P.S(pz="mega_col", mz="mega_col"), "16 m stepped megacolumn"),
+}
 KIT.update(KIT2)
+KIT.update(KIT3)
 PROPS = {   # no sockets: dropped freely by the generator
     "stairs_flight": (lambda: P.stairs_flight(), "straight stair flight, 33 steps, rails, landings"),
     "pipe_tangle":   (lambda: P.pipe_tangle(5), "free-form filleted pipe cluster for open cells"),
@@ -177,6 +186,19 @@ def kit_sheet(names, cols=5, with_humans=False):
     return sheet
 
 
+def canyon_scene():
+    """3 tiles long x 5 high canyon (120 x 200 m) built only from kit tiles + sockets."""
+    s = Mesh()
+    for ix in range(3):
+        s.merge(KIT["mega_canyon_base"][0]().translate((ix - 1) * 40.0, 0, 0))
+        for iz, (n, f) in enumerate([("mega_canyon_a", lambda i: R.canyon_mega(100 + i)),
+                                     ("mega_canyon_bridge", lambda i: R.canyon_mega(200 + i, bridge_zs=(14.0,))),
+                                     ("mega_canyon_b", lambda i: R.canyon_mega(300 + i)),
+                                     ("mega_canyon_a", lambda i: R.canyon_mega(400 + i))], start=1):
+            s.merge(f(ix * 7 + iz).translate((ix - 1) * 40.0, 0, iz * 40.0))
+    return s
+
+
 def main():
     manifest = {"cell_m": 40, "m_to_hu": 50, "chunk_cells": 5, "kit": {}, "props": {}}
     bad = 0
@@ -195,6 +217,8 @@ def main():
         print(f"{name:16} {mesh.tri_count():7d}  (prop)")
     emit("_kit_sheet", kit_sheet(list(KIT)[:13]))
     emit("_kit_sheet_B", kit_sheet(list(KIT2), cols=4, with_humans=True))
+    emit("_kit_sheet_C", kit_sheet(list(KIT3), cols=3, with_humans=True))
+    emit("_canyon_scene", canyon_scene())
     manifest["socket_profiles"] = {k: {f: P.SOCKETS[k](f) for f in P.FACES} for k in P.SOCKETS}
     with open(os.path.join(OUT, "manifest.json"), "w") as f:
         json.dump(manifest, f, indent=1)

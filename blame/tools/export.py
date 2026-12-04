@@ -13,6 +13,10 @@ MATERIALS = {
     "pipe":           ((0.46, 0.48, 0.50), 0.85, 0.38, None),
     "rust":           ((0.36, 0.20, 0.12), 0.40, 0.85, None),
     "hazard":         ((0.80, 0.62, 0.08), 0.30, 0.60, None),
+    "concrete_white": ((0.80, 0.81, 0.80), 0.0, 1.0, None),
+    "concrete_mid":   ((0.52, 0.53, 0.54), 0.0, 1.0, None),
+    "concrete_dark":  ((0.20, 0.21, 0.22), 0.0, 1.0, None),
+    "black":          ((0.035, 0.036, 0.04), 0.3, 0.7, None),
     "glow":           ((0.60, 0.85, 1.00), 0.0, 0.50, (0.55, 0.85, 1.0)),
 }
 
@@ -46,7 +50,10 @@ def flat_arrays(mesh: Mesh):
     return out
 
 
-def box_uv(V, N, tile_m=4.0):
+TEXTURED = {"concrete", "concrete_light", "concrete_white", "concrete_mid", "concrete_dark"}
+
+
+def box_uv(V, N, tile_m=8.0):
     """Box-projected UVs (dominant normal axis), one texture repeat per tile_m metres."""
     ax = np.argmax(np.abs(N), axis=1)
     u = np.where(ax == 0, V[:, 1], V[:, 0])
@@ -59,6 +66,7 @@ def write_glb(mesh: Mesh, path, name="prefab"):
     arrs = flat_arrays(mesh)
     bin_chunks, views, accessors, prims, mats = [], [], [], [], []
     offset = 0
+    images, textures, samplers = [], [], []
 
     def push(data: bytes, target):
         nonlocal offset
@@ -68,6 +76,17 @@ def write_glb(mesh: Mesh, path, name="prefab"):
         offset += len(data) + pad
         return len(views) - 1
 
+    if any(m in TEXTURED for m in arrs):
+        import texgen
+        views.append({"buffer": 0, "byteOffset": 0, "byteLength": 0})   # patched below
+        png = texgen.png_bytes()
+        pad = (-len(png)) % 4
+        views[-1].update(byteOffset=offset, byteLength=len(png))
+        bin_chunks.append(png + b"\0" * pad)
+        offset += len(png) + pad
+        images.append({"bufferView": len(views) - 1, "mimeType": "image/png"})
+        samplers.append({"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497})
+        textures.append({"sampler": 0, "source": 0})
     for mat, (V, N, I) in arrs.items():
         Vy = np.stack([V[:, 0], V[:, 2], -V[:, 1]], 1).astype(np.float32)
         Ny = np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1).astype(np.float32)
@@ -88,6 +107,8 @@ def write_glb(mesh: Mesh, path, name="prefab"):
                                                    "metallicFactor": metal, "roughnessFactor": rough}}
         if emi:
             m["emissiveFactor"] = list(emi)
+        if mat in TEXTURED:
+            m["pbrMetallicRoughness"]["baseColorTexture"] = {"index": 0}
         mats.append(m)
         prims.append({"attributes": {"POSITION": a, "NORMAL": a + 1, "TEXCOORD_0": a + 2}, "indices": a + 3,
                       "material": len(mats) - 1})
@@ -100,6 +121,8 @@ def write_glb(mesh: Mesh, path, name="prefab"):
         "materials": mats, "accessors": accessors, "bufferViews": views,
         "buffers": [{"byteLength": offset}],
     }
+    if images:
+        gltf.update(images=images, textures=textures, samplers=samplers)
     js = json.dumps(gltf, separators=(",", ":")).encode()
     js += b" " * ((-len(js)) % 4)
     binb = b"".join(bin_chunks)
@@ -139,4 +162,6 @@ def write_obj(mesh: Mesh, path, name="prefab", mtl_name=None):
             f.write(f"newmtl {m}\nKd {rgb[0]:.3f} {rgb[1]:.3f} {rgb[2]:.3f}\n")
             if emi:
                 f.write(f"Ke {emi[0]:.3f} {emi[1]:.3f} {emi[2]:.3f}\n")
+            if m in TEXTURED:
+                f.write("map_Kd textures/concrete.png\n")
             f.write("\n")

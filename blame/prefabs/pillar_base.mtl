@@ -1,5 +1,6 @@
 newmtl concrete
 Kd 0.230 0.240 0.260
+map_Kd textures/concrete.png
 
 newmtl glow
 Kd 0.600 0.850 1.000
